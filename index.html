@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bwblCVp8yMTHkIVp3DrYu772Nn/vwuHwGj4rEGNaT/0='; style-src 'sha256-Cr26TQDLujwqP8vErvqMllBjj8CYqhuyy4Y8+9oHgZ0='; base-uri 'none'; form-action 'none'">
+<title>Volver a RONTE MAX</title>
+<style>body{margin:0;background:#f6f7f9;color:#1b2430;font:17px/1.5 system-ui,sans-serif}main{max-width:34rem;margin:8vh auto;padding:2rem;background:#fff;border:1px solid #d9dee5;border-radius:12px}h1{margin-top:0;font-size:1.5rem}button{padding:.8rem 1.4rem;border:0;border-radius:8px;background:#174ea6;color:#fff;font:inherit;font-weight:600;cursor:pointer}input{box-sizing:border-box;width:100%;padding:.6rem;font:inherit}.suave{color:#55606e;font-size:.95rem}button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:2px}@media(max-width:36rem){main{margin:0;border:0;border-radius:0}}</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Página de conexión de RONTE MAX</h1>
+<p id="texto" role="status">Esta página solo se usa al conectar una cuenta. Aquí no hay nada que hacer.</p>
+<p id="accion" hidden><button id="copiar" type="button">Copiar dirección</button></p>
+<p id="manual" hidden><label for="direccion">Cópiala a mano con Ctrl+C:</label><input id="direccion" readonly></p>
+<p class="suave">Esta página no guarda ni envía información.</p>
+</main>
+<script>(() => {
+  const direccion = location.href;
+  const datos = new URLSearchParams(location.search);
+  // El código no queda en la barra ni en el historial de esta pestaña.
+  history.replaceState(null, '', location.pathname);
+  if (window.top !== window.self) return;
+  const $ = (id) => document.getElementById(id);
+  if (datos.has('error')) {
+    $('titulo').textContent = 'La conexión no se autorizó';
+    $('texto').textContent = 'Vuelve a RONTE MAX y presiona «Autorizar» otra vez.';
+    return;
+  }
+  if (!datos.has('code') || !datos.has('state')) return;
+  $('titulo').textContent = 'Falta un paso';
+  $('texto').textContent = 'Presiona el botón, vuelve a RONTE MAX y pega la dirección con Ctrl+V. Vence en minutos: no la envíes a nadie.';
+  $('accion').hidden = false;
+  $('copiar').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(direccion);
+      $('texto').textContent = 'Dirección copiada. Vuelve a RONTE MAX, pégala con Ctrl+V y cierra esta pestaña.';
+    } catch {
+      $('manual').hidden = false;
+      $('direccion').value = direccion;
+      $('direccion').select();
+    }
+  };
+})();</script>
+</body>
+</html>
